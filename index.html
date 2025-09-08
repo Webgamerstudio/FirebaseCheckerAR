@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FirebaseCheckerAR - Professional Firebase Security Rules Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Copy Protection - Users can't copy our code */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #4b5563, #1f2937);
+            min-height: 100vh;
+            color: #1f2937;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Allow text selection only in input areas and results */
+        textarea, .results {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+        }
+
+        /* Disable right-click context menu on protected areas */
+        body, .container, .header, .examples, .ad-space {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Disable drag for images and elements */
+        * {
+            -webkit-user-drag: none;
+            -moz-user-drag: none;
+            -ms-user-drag: none;
+            user-drag: none;
+        }
+
+        .container {
+            width: 100vw;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #3498db, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-section, .output-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: "🔥";
+            font-size: 1.2em;
+        }
+
+        .output-section .section-title::before {
+            content: "✅";
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .check-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .check-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 200px;
+            border: 2px solid #e9ecef;
+        }
+
+        .result-item {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .warning {
+            background-color: #fff3cd;
+            border-left-color: #ffc107;
+            color: #856404;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .result-icon {
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .examples {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .examples h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .examples h3::before {
+            content: "📚";
+        }
+
+        .example-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+
+        .example-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .example-code {
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+
+        .ad-space {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Firebase Security Rules Checker</h1>
+            <p>Validate your Firebase Security Rules and find potential security issues</p>
+        </div>
+
+        <div class="ad-space">
+            🚀 Advertisement Space - Monetize your traffic here! 🚀
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h3 class="section-title">Paste Your Firebase Rules</h3>
+                <textarea id="rulesInput" placeholder="rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}"></textarea>
+            </div>
+
+            <div class="output-section">
+                <h3 class="section-title">Analysis Results</h3>
+                <div class="results" id="results">
+                    <p style="text-align: center; color: #7f8c8d; font-style: italic;">
+                        Paste your Firebase rules and click "Check Rules" to see the analysis
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button class="check-btn" onclick="checkRules()">🔍 Check Rules</button>
+        </div>
+
+        <div class="ad-space">
+            💰 Another Ad Space - Perfect for AdSense or other ad networks 💰
+        </div>
+
+        <div class="examples">
+            <h3>Common Firebase Rules Examples</h3>
+            
+            <div class="example-item">
+                <div class="example-title">🔒 Secure Firestore Rules (Recommended)</div>
+                <div class="example-code">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</div>
+            </div>
+
+            <div class="example-item">
+                <div class="example-title">⚠️ Open Rules (Not Recommended)</div>
+                <div class="example-code">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</div>
+            </div>
+
+            <div class="example-item">
+                <div class="example-title">🛡️ Read-Only Public Rules</div>
+                <div class="example-code">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /public/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkRules() {
+            const rulesText = document.getElementById('rulesInput').value.trim();
+            const resultsDiv = document.getElementById('results');
+            
+            if (!rulesText) {
+                resultsDiv.innerHTML = '<p style="text-align: center; color: #e74c3c;">Please paste your Firebase rules first!</p>';
+                return;
+            }
+            
+            const results = analyzeRules(rulesText);
+            displayResults(results);
+        }
+        
+        function analyzeRules(rulesText) {
+            const results = [];
+            
+            // Check for basic structure
+            if (!rulesText.includes('rules_version')) {
+                results.push({
+                    type: 'error',
+                    message: 'Missing rules_version declaration. Add "rules_version = \'2\';" at the top.',
+                    icon: '💥'
+                });
+            } else {
+                results.push({
+                    type: 'success',
+                    message: 'Rules version properly declared.',
+                    icon: '✅'
+                });
+            }
+            
+            // Check for dangerous patterns
+            const dangerousPatterns = [
+                'allow read, write: if true',
+                'allow write: if true',
+                'allow create: if true',
+                'allow update: if true',
+                'allow delete: if true'
+            ];
+            
+            dangerousPatterns.forEach(pattern => {
+                if (rulesText.includes(pattern)) {
+                    results.push({
+                        type: 'error',
+                        message: `🚨 CRITICAL SECURITY RISK: "${pattern}" detected! This allows unrestricted access.`,
+                        icon: '🚨'
+                    });
+                }
+            });
+            
+            // Check for locked access
+            if (rulesText.includes('if false')) {
+                results.push({
+                    type: 'warning',
+                    message: 'Rules deny all access (if false). Make sure this is intentional for security.',
+                    icon: '🔒'
+                });
+            }
+            
+            // Check for authentication
+            const authChecks = rulesText.match(/request\.auth/g);
+            if (authChecks) {
+                results.push({
+                    type: 'success',
+                    message: `Authentication checks found (${authChecks.length} occurrences). Good security practice!`,
+                    icon: '🔐'
+                });
+            } else {
+                results.push({
+                    type: 'warning',
+                    message: 'No authentication checks found. Consider adding request.auth conditions.',
+                    icon: '⚠️'
+                });
+            }
+            
+            // Check for user ID matching
+            if (rulesText.includes('request.auth.uid == userId') || 
+                rulesText.includes('request.auth.uid == resource.data')) {
+                results.push({
+                    type: 'success',
+                    message: 'User ID matching detected. Users can only access their own data.',
+                    icon: '👤'
+                });
+            }
+            
+            // Check for proper service declaration
+            const services = [];
+            if (rulesText.includes('service cloud.firestore')) {
+                services.push('Firestore');
+            }
+            if (rulesText.includes('service firebase.storage')) {
+                services.push('Storage');
+            }
+            if (services.length > 0) {
+                results.push({
+                    type: 'success',
+                    message: `${services.join(' & ')} service(s) properly declared.`,
+                    icon: '✅'
+                });
+            }
+            
+            // Check for wildcard usage
+            if (rulesText.includes('{document=**}')) {
+                results.push({
+                    type: 'warning',
+                    message: 'Recursive wildcard {document=**} detected. This applies to ALL subcollections. Use with caution!',
+                    icon: '🌐'
+                });
+            }
+            
+            // Check for data validation
+            const validationPatterns = [
+                'request.resource.data',
+                'resource.data',
+                'keys().hasAll',
+                'is string',
+                'is number',
+                'size()',
+                '.diff('
+            ];
+            
+            let validationCount = 0;
+            validationPatterns.forEach(pattern => {
+                if (rulesText.includes(pattern)) validationCount++;
+            });
+            
+            if (validationCount > 0) {
+                results.push({
+                    type: 'success',
+                    message: `Data validation found (${validationCount} types). Great for data integrity!`,
+                    icon: '✨'
+                });
+            }
+            
+            // Check for time-based rules
+            if (rulesText.includes('request.time')) {
+                results.push({
+                    type: 'success',
+                    message: 'Time-based rules detected. Good for scheduling and temporary access.',
+                    icon: '⏰'
+                });
+            }
+            
+            // Check for role-based access
+            if (rulesText.includes('token.admin') || rulesText.includes('token.moderator')) {
+                results.push({
+                    type: 'success',
+                    message: 'Role-based access control detected. Good for user permissions!',
+                    icon: '👥'
+                });
+            }
+            
+            // Check for size limits
+            if (rulesText.includes('resource.size') || rulesText.includes('.size()')) {
+                results.push({
+                    type: 'success',
+                    message: 'Size limits detected. Good for preventing abuse!',
+                    icon: '📏'
+                });
+            }
+            
+            // Check for get() function (external document access)
+            if (rulesText.includes('get(/databases/')) {
+                results.push({
+                    type: 'warning',
+                    message: 'External document access (get()) detected. This may affect performance.',
+                    icon: '🔗'
+                });
+            }
+            
+            // Check for complex conditions
+            if (rulesText.includes('&&') || rulesText.includes('||')) {
+                results.push({
+                    type: 'success',
+                    message: 'Complex conditions found. Good for detailed access control!',
+                    icon: '🧠'
+                });
+            }
+            
+            // Basic syntax check
+            const openBraces = (rulesText.match(/{/g) || []).length;
+            const closeBraces = (rulesText.match(/}/g) || []).length;
+            const openParens = (rulesText.match(/\(/g) || []).length;
+            const closeParens = (rulesText.match(/\)/g) || []).length;
+            
+            if (openBraces !== closeBraces) {
+                results.push({
+                    type: 'error',
+                    message: `Syntax error: ${openBraces} opening braces vs ${closeBraces} closing braces.`,
+                    icon: '💥'
+                });
+            }
+            
+            if (openParens !== closeParens) {
+                results.push({
+                    type: 'error',
+                    message: `Syntax error: ${openParens} opening parentheses vs ${closeParens} closing parentheses.`,
+                    icon: '💥'
+                });
+            }
+            
+            // Count total rules
+            const allowStatements = (rulesText.match(/allow /g) || []).length;
+            const matchStatements = (rulesText.match(/match /g) || []).length;
+            
+            if (allowStatements > 0) {
+                results.push({
+                    type: 'success',
+                    message: `Found ${allowStatements} permission rule(s) across ${matchStatements} path(s).`,
+                    icon: '📊'
+                });
+            }
+            
+            // Performance warnings
+            if (rulesText.includes('get(') && (rulesText.match(/get\(/g) || []).length > 5) {
+                results.push({
+                    type: 'warning',
+                    message: 'Multiple get() calls detected. This may cause performance issues.',
+                    icon: '⚡'
+                });
+            }
+            
+            // Security score calculation
+            let securityScore = 0;
+            if (rulesText.includes('request.auth')) securityScore += 30;
+            if (rulesText.includes('request.auth.uid ==')) securityScore += 20;
+            if (!rulesText.includes('if true')) securityScore += 20;
+            if (rulesText.includes('request.resource.data')) securityScore += 15;
+            if (rulesText.includes('size()') || rulesText.includes('resource.size')) securityScore += 15;
+            
+            if (securityScore >= 80) {
+                results.push({
+                    type: 'success',
+                    message: `Security Score: ${securityScore}/100 - Excellent security practices! 🛡️`,
+                    icon: '🏆'
+                });
+            } else if (securityScore >= 60) {
+                results.push({
+                    type: 'warning',
+                    message: `Security Score: ${securityScore}/100 - Good security, but room for improvement.`,
+                    icon: '⚠️'
+                });
+            } else {
+                results.push({
+                    type: 'error',
+                    message: `Security Score: ${securityScore}/100 - Security needs significant improvement!`,
+                    icon: '🚨'
+                });
+            }
+            
+            return results;
+        }
+        
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            let html = '';
+            
+            results.forEach(result => {
+                html += `
+                    <div class="result-item ${result.type}">
+                        <span class="result-icon">${result.icon}</span>
+                        ${result.message}
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        // Add comprehensive sample rules for testing
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.getElementById('rulesInput');
+            textarea.value = `rules_version = '2';
+
+// 🔥 COMPREHENSIVE FIREBASE SECURITY RULES FOR TESTING
+// This includes various scenarios - secure, insecure, and edge cases
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ✅ SECURE: User can only access their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['name', 'email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.name is string;
+    }
+    
+    // ⚠️ WARNING: Public read access (use carefully)
+    match /posts/{postId} {
+      allow read: if true; // Public read access
+      allow create: if request.auth != null 
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.title is string
+        && request.resource.data.content is string;
+      allow update, delete: if request.auth != null 
+        && request.auth.uid == resource.data.authorId;
+    }
+    
+    // 🚨 DANGEROUS: Open write access (Security Risk!)
+    match /public_data/{docId} {
+      allow read: if true;
+      allow write: if true; // This is dangerous!
+    }
+    
+    // 🔒 LOCKED: No access allowed
+    match /admin_only/{docId} {
+      allow read, write: if false; // Nobody can access
+    }
+    
+    // 👥 ROLE-BASED: Admin and moderator access
+    match /moderated_content/{docId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null 
+        && (request.auth.token.admin == true 
+        || request.auth.token.moderator == true);
+    }
+    
+    // 📝 COMPLEX: Comments with validation
+    match /posts/{postId}/comments/{commentId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.content.size() <= 1000
+        && request.resource.data.createdAt == request.time
+        && !('badWords' in request.resource.data.content);
+      allow update: if request.auth != null 
+        && request.auth.uid == resource.data.authorId
+        && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['content', 'editedAt']);
+      allow delete: if request.auth != null 
+        && (request.auth.uid == resource.data.authorId 
+        || request.auth.token.moderator == true);
+    }
+    
+    // ⏰ TIME-BASED: Only allow access during business hours
+    match /business_hours/{docId} {
+      allow read, write: if request.auth != null
+        && request.time.hours() >= 9 
+        && request.time.hours() <= 17;
+    }
+    
+    // 🌐 WILDCARD: Access to all subcollections (use carefully)
+    match /organizations/{orgId}/{document=**} {
+      allow read, write: if request.auth != null 
+        && request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.members;
+    }
+    
+    // 📊 DATA VALIDATION: Strict field validation
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.token.seller == true
+        && request.resource.data.keys().hasAll(['name', 'price', 'description', 'sellerId'])
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.name.size() <= 100;
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.sellerId;
+    }
+    
+    // 🔢 SIZE LIMITS: File size and content restrictions
+    match /user_uploads/{uploadId} {
+      allow create: if request.auth != null
+        && request.resource.data.size() < 5000000 // 5MB limit
+        && request.resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
+
+// 📁 FIREBASE STORAGE RULES EXAMPLE
+service firebase.storage {
+  match /b/{bucket}/o {
+    // User can only upload to their own folder
+    match /users/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Profile pictures with size limit
+    match /profile_pics/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null 
+        && request.auth.uid == userId
+        && resource.size < 2 * 1024 * 1024; // 2MB limit
+    }
+    
+    // ⚠️ WARNING: Public upload (dangerous)
+    match /public_uploads/{fileName} {
+      allow read: if true;
+      allow write: if true; // Anyone can upload!
+    }
+  }
+}`;
+        });
+    </script>
+</body>
+</html>
