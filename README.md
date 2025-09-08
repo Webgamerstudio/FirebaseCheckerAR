@@ -25,4 +25,4 @@ To run or deploy this project, you need:
 
 1. **Clone or Download the Repository**:
    ```bash
-   git clone https://github.com/your-username/FirebaseCheckerAR.git
+   git clone https://webgamerstudio.github.io/FirebaseCheckerAR/
