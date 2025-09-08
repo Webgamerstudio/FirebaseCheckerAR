@@ -11,10 +11,15 @@
             box-sizing: border-box;
         }
 
+        /* Force fixed theme to prevent device dark mode or color scheme changes */
+        :root {
+            color-scheme: light; /* Explicitly set to light to avoid dark mode interference */
+        }
+
         /* Copy Protection - Users can't copy our code */
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #4b5563, #1f2937);
+            background: linear-gradient(135deg, #4b5563, #1f2937); /* Fixed background */
             min-height: 100vh;
             color: #1f2937;
             overflow-x: hidden;
@@ -56,7 +61,7 @@
         .container {
             width: 100vw;
             min-height: 100vh;
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(255, 255, 255, 0.98); /* Fixed container background */
             padding: 0;
             box-shadow: none;
         }
@@ -67,7 +72,7 @@
         }
 
         .header h1 {
-            color: #2c3e50;
+            color: #2c3e50; /* Fixed color */
             font-size: 2.5em;
             margin-bottom: 10px;
             background: linear-gradient(45deg, #3498db, #e74c3c);
@@ -77,7 +82,7 @@
         }
 
         .header p {
-            color: #7f8c8d;
+            color: #7f8c8d; /* Fixed color */
             font-size: 1.1em;
         }
 
@@ -89,7 +94,7 @@
         }
 
         .input-section, .output-section {
-            background: #f8f9fa;
+            background: #f8f9fa; /* Fixed background */
             border-radius: 15px;
             padding: 25px;
             border: 2px solid #e9ecef;
@@ -97,7 +102,7 @@
 
         .section-title {
             font-size: 1.3em;
-            color: #2c3e50;
+            color: #2c3e50; /* Fixed color */
             margin-bottom: 15px;
             display: flex;
             align-items: center;
@@ -124,6 +129,8 @@
             line-height: 1.5;
             resize: vertical;
             transition: border-color 0.3s ease;
+            background: #fff; /* Fixed textarea background */
+            color: #1f2937; /* Fixed text color */
         }
 
         textarea:focus {
@@ -138,7 +145,7 @@
         }
 
         .check-btn {
-            background: linear-gradient(45deg, #3498db, #2980b9);
+            background: linear-gradient(45deg, #3498db, #2980b9); /* Fixed button gradient */
             color: white;
             padding: 15px 40px;
             border: none;
@@ -160,11 +167,12 @@
         }
 
         .results {
-            background: #fff;
+            background: #fff; /* Fixed results background */
             border-radius: 10px;
             padding: 20px;
             min-height: 200px;
             border: 2px solid #e9ecef;
+            color: #1f2937; /* Fixed text color */
         }
 
         .result-item {
@@ -175,19 +183,19 @@
         }
 
         .success {
-            background-color: #d4edda;
+            background-color: #d4edda; /* Fixed success background */
             border-left-color: #28a745;
             color: #155724;
         }
 
         .warning {
-            background-color: #fff3cd;
+            background-color: #fff3cd; /* Fixed warning background */
             border-left-color: #ffc107;
             color: #856404;
         }
 
         .error {
-            background-color: #f8d7da;
+            background-color: #f8d7da; /* Fixed error background */
             border-left-color: #dc3545;
             color: #721c24;
         }
@@ -198,14 +206,14 @@
         }
 
         .examples {
-            background: #f8f9fa;
+            background: #f8f9fa; /* Fixed examples background */
             border-radius: 15px;
             padding: 25px;
             margin-top: 30px;
         }
 
         .examples h3 {
-            color: #2c3e50;
+            color: #2c3e50; /* Fixed color */
             margin-bottom: 15px;
             display: flex;
             align-items: center;
@@ -217,7 +225,7 @@
         }
 
         .example-item {
-            background: white;
+            background: white; /* Fixed example item background */
             border-radius: 8px;
             padding: 15px;
             margin: 10px 0;
@@ -226,17 +234,37 @@
 
         .example-title {
             font-weight: bold;
-            color: #2c3e50;
+            color: #2c3e50; /* Fixed color */
             margin-bottom: 8px;
         }
 
         .example-code {
-            background: #f1f2f6;
+            background: #f1f2f6; /* Fixed code background */
             padding: 10px;
             border-radius: 5px;
             font-family: 'Courier New', monospace;
             font-size: 13px;
             overflow-x: auto;
+            color: #1f2937; /* Fixed text color */
+        }
+
+        .ad-space {
+            background: linear-gradient(45deg, #f39c12, #e67e22); /* Fixed ad background */
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            color: white;
+            font-weight: bold;
+            display: none; /* Hidden by default, shown via JavaScript */
+            width: 100%;
+            max-width: 728px; /* Max width to accommodate largest ad */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .ad-space.active {
+            display: block; /* Show only when active */
         }
 
         @media (max-width: 768px) {
@@ -251,16 +279,18 @@
             .header h1 {
                 font-size: 2em;
             }
+
+            .ad-space {
+                max-width: 320px; /* Adjust for smaller ads on mobile */
+            }
         }
 
-        .ad-space {
-            background: linear-gradient(45deg, #f39c12, #e67e22);
-            border-radius: 10px;
-            padding: 20px;
-            text-align: center;
-            margin: 20px 0;
-            color: white;
-            font-weight: bold;
+        /* Explicitly disable prefers-color-scheme to avoid dark mode interference */
+        @media (prefers-color-scheme: dark) {
+            body, .container, .input-section, .output-section, .results, .examples, textarea, .ad-space {
+                background: inherit !important; /* Maintain fixed backgrounds */
+                color: inherit !important; /* Maintain fixed colors */
+            }
         }
     </style>
 </head>
@@ -271,8 +301,17 @@
             <p>Validate your Firebase Security Rules and find potential security issues</p>
         </div>
 
-        <div class="ad-space">
-            🚀 Advertisement Space - Monetize your traffic here! 🚀
+        <div class="ad-space" id="ad1">
+            <script type="text/javascript">
+                atOptions = {
+                    'key': '63718988f07bc6d276f3c6a441757cae',
+                    'format': 'iframe',
+                    'height': 90,
+                    'width': 728,
+                    'params': {}
+                };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/63718988f07bc6d276f3c6a441757cae/invoke.js" onerror="document.getElementById('ad1').style.display='none';"></script>
         </div>
 
         <div class="main-content">
@@ -302,8 +341,30 @@ service cloud.firestore {
             <button class="check-btn" onclick="checkRules()">🔍 Check Rules</button>
         </div>
 
-        <div class="ad-space">
-            💰 Another Ad Space - Perfect for AdSense or other ad networks 💰
+        <div class="ad-space" id="ad2">
+            <script type="text/javascript">
+                atOptions = {
+                    'key': 'c620af328467e6de19dc04af696ee0fb',
+                    'format': 'iframe',
+                    'height': 250,
+                    'width': 300,
+                    'params': {}
+                };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/c620af328467e6de19dc04af696ee0fb/invoke.js" onerror="document.getElementById('ad2').style.display='none';"></script>
+        </div>
+
+        <div class="ad-space" id="ad3">
+            <script type="text/javascript">
+                atOptions = {
+                    'key': '78ade24182729fceea8e45203dad915b',
+                    'format': 'iframe',
+                    'height': 50,
+                    'width': 320,
+                    'params': {}
+                };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/78ade24182729fceea8e45203dad915b/invoke.js" onerror="document.getElementById('ad3').style.display='none';"></script>
         </div>
 
         <div class="examples">
@@ -349,6 +410,159 @@ service cloud.firestore {
     </div>
 
     <script>
+        // Ad rotation logic
+        function rotateAds() {
+            const adSpaces = ['ad1', 'ad2', 'ad3'];
+            const randomIndex = Math.floor(Math.random() * adSpaces.length);
+            
+            // Hide all ad spaces
+            adSpaces.forEach(adId => {
+                const adElement = document.getElementById(adId);
+                adElement.classList.remove('active');
+                adElement.style.display = 'none';
+            });
+
+            // Show only the randomly selected ad
+            const selectedAd = document.getElementById(adSpaces[randomIndex]);
+            selectedAd.classList.add('active');
+            selectedAd.style.display = 'block';
+        }
+
+        // Initialize ad rotation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            rotateAds();
+
+            // Set interval to rotate ads every 30 seconds
+            setInterval(rotateAds, 30000);
+
+            // Initialize sample rules
+            const textarea = document.getElementById('rulesInput');
+            textarea.value = `rules_version = '2';
+
+// 🔥 COMPREHENSIVE FIREBASE SECURITY RULES FOR TESTING
+// This includes various scenarios - secure, insecure, and edge cases
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ✅ SECURE: User can only access their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['name', 'email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.name is string;
+    }
+    
+    // ⚠️ WARNING: Public read access (use carefully)
+    match /posts/{postId} {
+      allow read: if true; // Public read access
+      allow create: if request.auth != null 
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.title is string
+        && request.resource.data.content is string;
+      allow update, delete: if request.auth != null 
+        && request.auth.uid == resource.data.authorId;
+    }
+    
+    // 🚨 DANGEROUS: Open write access (Security Risk!)
+    match /public_data/{docId} {
+      allow read: if true;
+      allow write: if true; // This is dangerous!
+    }
+    
+    // 🔒 LOCKED: No access allowed
+    match /admin_only/{docId} {
+      allow read, write: if false; // Nobody can access
+    }
+    
+    // 👥 ROLE-BASED: Admin and moderator access
+    match /moderated_content/{docId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null 
+        && (request.auth.token.admin == true 
+        || request.auth.token.moderator == true);
+    }
+    
+    // 📝 COMPLEX: Comments with validation
+    match /posts/{postId}/comments/{commentId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.content.size() <= 1000
+        && request.resource.data.createdAt == request.time
+        && !('badWords' in request.resource.data.content);
+      allow update: if request.auth != null 
+        && request.auth.uid == resource.data.authorId
+        && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['content', 'editedAt']);
+      allow delete: if request.auth != null 
+        && (request.auth.uid == resource.data.authorId 
+        || request.auth.token.moderator == true);
+    }
+    
+    // ⏰ TIME-BASED: Only allow access during business hours
+    match /business_hours/{docId} {
+      allow read, write: if request.auth != null
+        && request.time.hours() >= 9 
+        && request.time.hours() <= 17;
+    }
+    
+    // 🌐 WILDCARD: Access to all subcollections (use carefully)
+    match /organizations/{orgId}/{document=**} {
+      allow read, write: if request.auth != null 
+        && request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.members;
+    }
+    
+    // 📊 DATA VALIDATION: Strict field validation
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.token.seller == true
+        && request.resource.data.keys().hasAll(['name', 'price', 'description', 'sellerId'])
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.name.size() <= 100;
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.sellerId;
+    }
+    
+    // 🔢 SIZE LIMITS: File size and content restrictions
+    match /user_uploads/{uploadId} {
+      allow create: if request.auth != null
+        && request.resource.data.size() < 5000000 // 5MB limit
+        && request.resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
+
+// 📁 FIREBASE STORAGE RULES EXAMPLE
+service firebase.storage {
+  match /b/{bucket}/o {
+    // User can only upload to their own folder
+    match /users/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Profile pictures with size limit
+    match /profile_pics/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null 
+        && request.auth.uid == userId
+        && resource.size < 2 * 1024 * 1024; // 2MB limit
+    }
+    
+    // ⚠️ WARNING: Public upload (dangerous)
+    match /public_uploads/{fileName} {
+      allow read: if true;
+      allow write: if true; // Anyone can upload!
+    }
+  }
+}`;
+        });
+
         function checkRules() {
             const rulesText = document.getElementById('rulesInput').value.trim();
             const resultsDiv = document.getElementById('results');
@@ -617,135 +831,6 @@ service cloud.firestore {
             
             resultsDiv.innerHTML = html;
         }
-        
-        // Add comprehensive sample rules for testing
-        document.addEventListener('DOMContentLoaded', function() {
-            const textarea = document.getElementById('rulesInput');
-            textarea.value = `rules_version = '2';
-
-// 🔥 COMPREHENSIVE FIREBASE SECURITY RULES FOR TESTING
-// This includes various scenarios - secure, insecure, and edge cases
-
-service cloud.firestore {
-  match /databases/{database}/documents {
-    
-    // ✅ SECURE: User can only access their own data
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null && request.auth.uid == userId
-        && request.resource.data.keys().hasAll(['name', 'email', 'createdAt'])
-        && request.resource.data.email is string
-        && request.resource.data.name is string;
-    }
-    
-    // ⚠️ WARNING: Public read access (use carefully)
-    match /posts/{postId} {
-      allow read: if true; // Public read access
-      allow create: if request.auth != null 
-        && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.title is string
-        && request.resource.data.content is string;
-      allow update, delete: if request.auth != null 
-        && request.auth.uid == resource.data.authorId;
-    }
-    
-    // 🚨 DANGEROUS: Open write access (Security Risk!)
-    match /public_data/{docId} {
-      allow read: if true;
-      allow write: if true; // This is dangerous!
-    }
-    
-    // 🔒 LOCKED: No access allowed
-    match /admin_only/{docId} {
-      allow read, write: if false; // Nobody can access
-    }
-    
-    // 👥 ROLE-BASED: Admin and moderator access
-    match /moderated_content/{docId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null 
-        && (request.auth.token.admin == true 
-        || request.auth.token.moderator == true);
-    }
-    
-    // 📝 COMPLEX: Comments with validation
-    match /posts/{postId}/comments/{commentId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-        && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.content.size() <= 1000
-        && request.resource.data.createdAt == request.time
-        && !('badWords' in request.resource.data.content);
-      allow update: if request.auth != null 
-        && request.auth.uid == resource.data.authorId
-        && request.resource.data.diff(resource.data).affectedKeys()
-        .hasOnly(['content', 'editedAt']);
-      allow delete: if request.auth != null 
-        && (request.auth.uid == resource.data.authorId 
-        || request.auth.token.moderator == true);
-    }
-    
-    // ⏰ TIME-BASED: Only allow access during business hours
-    match /business_hours/{docId} {
-      allow read, write: if request.auth != null
-        && request.time.hours() >= 9 
-        && request.time.hours() <= 17;
-    }
-    
-    // 🌐 WILDCARD: Access to all subcollections (use carefully)
-    match /organizations/{orgId}/{document=**} {
-      allow read, write: if request.auth != null 
-        && request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.members;
-    }
-    
-    // 📊 DATA VALIDATION: Strict field validation
-    match /products/{productId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && request.auth.token.seller == true
-        && request.resource.data.keys().hasAll(['name', 'price', 'description', 'sellerId'])
-        && request.resource.data.price is number
-        && request.resource.data.price > 0
-        && request.resource.data.sellerId == request.auth.uid
-        && request.resource.data.name.size() <= 100;
-      allow update: if request.auth != null
-        && request.auth.uid == resource.data.sellerId;
-    }
-    
-    // 🔢 SIZE LIMITS: File size and content restrictions
-    match /user_uploads/{uploadId} {
-      allow create: if request.auth != null
-        && request.resource.data.size() < 5000000 // 5MB limit
-        && request.resource.data.ownerId == request.auth.uid;
-    }
-  }
-}
-
-// 📁 FIREBASE STORAGE RULES EXAMPLE
-service firebase.storage {
-  match /b/{bucket}/o {
-    // User can only upload to their own folder
-    match /users/{userId}/{allPaths=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    
-    // Profile pictures with size limit
-    match /profile_pics/{userId} {
-      allow read: if true;
-      allow write: if request.auth != null 
-        && request.auth.uid == userId
-        && resource.size < 2 * 1024 * 1024; // 2MB limit
-    }
-    
-    // ⚠️ WARNING: Public upload (dangerous)
-    match /public_uploads/{fileName} {
-      allow read: if true;
-      allow write: if true; // Anyone can upload!
-    }
-  }
-}`;
-        });
     </script>
 </body>
 </html>
